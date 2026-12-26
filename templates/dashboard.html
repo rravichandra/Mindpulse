@@ -1,0 +1,135 @@
+{% extends "base.html" %}
+{% block title %}Overview Dashboard{% endblock %}
+{% block page_heading %}Overview Dashboard{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-2">
+  <p class="text-muted small mb-0">All metrics below are computed live from your SQLite database records.</p>
+  <div class="d-flex gap-2">
+    {% if kpis.total_employees == 0 %}
+    <form method="post" action="{{ url_for('seed_demo_route') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button class="btn btn-outline-primary btn-sm"><i class="bi bi-database-add me-1"></i>Load Sample Employees into DB</button>
+    </form>
+    {% endif %}
+    <a href="{{ url_for('executive_pdf') }}" class="btn btn-dark btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Executive PDF</a>
+    <a href="{{ url_for('assess') }}" class="btn btn-primary btn-sm"><i class="bi bi-plus-lg me-1"></i>New Assessment</a>
+  </div>
+</div>
+
+<!-- 8 Real Database KPI Cards -->
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">Total Employees</div><div class="kpi-value">{{ kpis.total_employees }}</div></div>
+      <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-people-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">Total Assessments</div><div class="kpi-value">{{ kpis.total_assessments }}</div></div>
+      <div class="kpi-icon bg-info-subtle text-info"><i class="bi bi-clipboard2-data-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">Low Stress</div><div class="kpi-value text-success">{{ kpis.low_count }}</div></div>
+      <div class="kpi-icon bg-success-subtle text-success"><i class="bi bi-shield-check"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">Moderate Stress</div><div class="kpi-value text-warning">{{ kpis.mod_count }}</div></div>
+      <div class="kpi-icon bg-warning-subtle text-warning"><i class="bi bi-exclamation-circle-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">High Stress</div><div class="kpi-value text-danger">{{ kpis.high_count }}</div></div>
+      <div class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-exclamation-triangle-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">Avg. Stress Prob.</div><div class="kpi-value">{{ kpis.avg_prob_pct }}%</div></div>
+      <div class="kpi-icon bg-secondary-subtle text-dark"><i class="bi bi-speedometer2"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">Requiring Attention</div><div class="kpi-value text-danger">{{ kpis.needs_attention }}</div></div>
+      <div class="kpi-icon bg-danger-subtle text-danger"><i class="bi bi-bell-fill"></i></div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card d-flex justify-content-between align-items-start">
+      <div><div class="kpi-label">Completed Today</div><div class="kpi-value">{{ kpis.completed_today }}</div></div>
+      <div class="kpi-icon bg-primary-subtle text-primary"><i class="bi bi-calendar-check-fill"></i></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-5">
+    <div class="surface-card h-100">
+      <h6 class="fw-bold mb-3">Overall Stress Distribution</h6>
+      <canvas id="distChart" height="220"></canvas>
+    </div>
+  </div>
+  <div class="col-lg-7">
+    <div class="surface-card h-100">
+      <div class="d-flex justify-content-between align-items-center mb-3">
+        <h6 class="fw-bold mb-0">Recent Stress Assessments</h6>
+        <a href="{{ url_for('assessments') }}" class="small text-decoration-none">View all &rarr;</a>
+      </div>
+      {% if recent_records %}
+      <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0 small">
+          <thead class="table-light">
+            <tr><th>Employee</th><th>Department</th><th>Date</th><th>Category</th><th class="text-end">Prob.</th></tr>
+          </thead>
+          <tbody>
+            {% for a, e, p in recent_records %}
+            <tr>
+              <td><a class="fw-semibold text-decoration-none" href="{{ url_for('assessment_result', assessment_id=a.id) }}">{{ e.name if e else "Anonymous Visitor" }}</a><div class="text-muted">{{ e.employee_code if e else (a.anonymous_code or "PUBLIC") }}</div></td>
+              <td>{{ e.department if e else (a.department_tag or "Public") }}</td>
+              <td>{{ a.assessment_date.strftime('%d %b %Y') }}</td>
+              <td>
+                <span class="badge rounded-pill {% if p.predicted_category == 'High' %}badge-high{% elif p.predicted_category == 'Moderate' %}badge-moderate{% else %}badge-low{% endif %}">
+                  {{ p.predicted_category }}
+                </span>
+              </td>
+              <td class="text-end fw-semibold">{{ (p.risk_probability * 100)|round(1) }}%</td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+      {% else %}
+        <div class="text-center text-muted py-5 small">No assessments yet. Click <strong>Load Sample Employees into DB</strong> or run a <strong>New Assessment</strong>.</div>
+      {% endif %}
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  fetch("{{ url_for('api_analytics') }}")
+    .then(r => r.json())
+    .then(data => {
+      new Chart(document.getElementById("distChart"), {
+        type: "doughnut",
+        data: {
+          labels: ["Low", "Moderate", "High"],
+          datasets: [{
+            data: [data.distribution.Low, data.distribution.Moderate, data.distribution.High],
+            backgroundColor: ["#10b981", "#f59e0b", "#ef4444"],
+            borderWidth: 2
+          }]
+        },
+        options: { responsive: true, plugins: { legend: { position: "bottom" } } }
+      });
+    });
+</script>
+{% endblock %}

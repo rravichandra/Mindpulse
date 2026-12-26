@@ -1,0 +1,199 @@
+{% extends "public_base.html" %}
+{% block title %}My Wellness Progress | MindPulse AI{% endblock %}
+
+{% block content %}
+<section class="py-5">
+  <div class="container">
+    <div class="d-flex flex-wrap justify-content-between align-items-center gap-3 mb-4">
+      <div>
+        <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-1 fw-semibold small text-uppercase mb-1">Personal Analytics</span>
+        <h2 class="fw-bold mb-1">My Wellness Progress</h2>
+        <p class="text-body-secondary small mb-0">Track your stress score trend over time, compare assessments, and complete recovery goals.</p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('my_assessments') }}" class="btn btn-outline-secondary btn-sm px-3"><i class="bi bi-clock-history me-1"></i>All History</a>
+        <a href="{{ url_for('public_assess') }}" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-lg me-1"></i>New Assessment</a>
+      </div>
+    </div>
+
+    <!-- KPI Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-6 col-md-3">
+        <div class="feature-card bg-body p-3">
+          <div class="small text-body-secondary fw-semibold text-uppercase" style="font-size:0.7rem;">Check-Ins</div>
+          <div class="fs-3 fw-bold mt-1">{{ total_count }}</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="feature-card bg-body p-3">
+          <div class="small text-body-secondary fw-semibold text-uppercase" style="font-size:0.7rem;">Average Risk</div>
+          <div class="fs-3 fw-bold mt-1">{{ avg_risk }}%</div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="feature-card bg-body p-3">
+          <div class="small text-body-secondary fw-semibold text-uppercase" style="font-size:0.7rem;">Trend Delta</div>
+          <div class="fs-3 fw-bold mt-1 {% if delta is not none and delta < 0 %}text-success{% elif delta is not none and delta > 0 %}text-danger{% endif %}">
+            {% if delta is not none %}{{ '%+.1f'|format(delta) }}%{% else %}&mdash;{% endif %}
+          </div>
+        </div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="feature-card bg-body p-3">
+          <div class="small text-body-secondary fw-semibold text-uppercase" style="font-size:0.7rem;">Goals Completed</div>
+          <div class="fs-3 fw-bold mt-1 text-primary">{{ goals_done }}/{{ goals_total }}</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      <!-- Stress Timeline Chart -->
+      <div class="col-lg-7">
+        <div class="feature-card bg-body p-4">
+          <h5 class="fw-bold mb-1">Stress Risk Timeline</h5>
+          <p class="small text-body-secondary mb-3">Estimated probability (%) across your check-ins</p>
+          {% if chart_labels %}
+            <div style="height: 260px;"><canvas id="trendChart"></canvas></div>
+          {% else %}
+            <div class="text-center py-5 text-body-secondary">
+              <i class="bi bi-graph-up fs-1 d-block mb-2 opacity-50"></i>
+              <p class="small mb-2">No assessments yet. Complete your first check-in to unlock your trend chart.</p>
+              <a href="{{ url_for('public_assess') }}" class="btn btn-primary btn-sm">Start Assessment</a>
+            </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <!-- Recovery Action Tracker -->
+      <div class="col-lg-5">
+        <div class="feature-card bg-body p-4 d-flex flex-column">
+          <h5 class="fw-bold mb-1">Recovery Action Tracker</h5>
+          <p class="small text-body-secondary mb-3">Check off daily habits that reduce burnout risk</p>
+
+          <form method="post" action="{{ url_for('add_recovery_goal') }}" class="d-flex gap-2 mb-3">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <input type="text" name="title" class="form-control form-control-sm" placeholder="Add a goal (e.g., 7.5h sleep, 2 screen breaks)" maxlength="160" required />
+            <button type="submit" class="btn btn-primary btn-sm px-3"><i class="bi bi-plus-lg"></i></button>
+          </form>
+
+          {% if goals %}
+            <div class="d-flex flex-column gap-2 overflow-auto" style="max-height: 215px;">
+              {% for g in goals %}
+                <div class="d-flex align-items-center justify-content-between p-2 px-3 rounded-3 border bg-body-tertiary">
+                  <form method="post" action="{{ url_for('toggle_recovery_goal', goal_id=g.id) }}" class="d-flex align-items-center gap-2 mb-0 flex-grow-1">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <button type="submit" class="btn btn-sm p-0 border-0 bg-transparent" title="Toggle status">
+                      <i class="bi {% if g.is_completed %}bi-check-circle-fill text-success{% else %}bi-circle text-secondary{% endif %} fs-5"></i>
+                    </button>
+                    <span class="small {% if g.is_completed %}text-decoration-line-through text-body-secondary{% else %}fw-medium{% endif %}">{{ g.title }}</span>
+                  </form>
+                  <form method="post" action="{{ url_for('delete_recovery_goal', goal_id=g.id) }}" class="mb-0">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+                    <button type="submit" class="btn btn-sm text-danger border-0 bg-transparent p-0 ms-2" title="Delete goal">
+                      <i class="bi bi-trash3"></i>
+                    </button>
+                  </form>
+                </div>
+              {% endfor %}
+            </div>
+          {% else %}
+            <div class="text-center py-4 text-body-secondary small">No goals added yet. Add one above to start tracking your recovery!</div>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Side-by-Side Assessment Comparison -->
+    {% if records|length >= 2 %}
+    <div class="feature-card bg-body p-4 mt-4">
+      <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-3">
+        <div>
+          <h5 class="fw-bold mb-0">Compare Two Assessments</h5>
+          <small class="text-body-secondary">See what changed between your latest and earlier check-ins</small>
+        </div>
+      </div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead>
+            <tr>
+              <th>Metric</th>
+              <th>Previous ({{ comp_prev[0].assessment_date.strftime('%d %b %Y') }})</th>
+              <th>Latest ({{ comp_curr[0].assessment_date.strftime('%d %b %Y') }})</th>
+              <th>Change</th>
+            </tr>
+          </thead>
+          <tbody class="small">
+            <tr>
+              <td class="fw-semibold">Stress Risk Probability</td>
+              <td>{{ (comp_prev[1].risk_probability * 100)|round(1) }}% ({{ comp_prev[1].predicted_category }})</td>
+              <td>{{ (comp_curr[1].risk_probability * 100)|round(1) }}% ({{ comp_curr[1].predicted_category }})</td>
+              {% set d = ((comp_curr[1].risk_probability - comp_prev[1].risk_probability) * 100)|round(1) %}
+              <td class="fw-bold {% if d < 0 %}text-success{% elif d > 0 %}text-danger{% endif %}">{{ '%+.1f'|format(d) }}%</td>
+            </tr>
+            <tr>
+              <td class="fw-semibold">Weekly Hours</td>
+              <td>{{ comp_prev[0].weekly_hours }} hrs</td>
+              <td>{{ comp_curr[0].weekly_hours }} hrs</td>
+              <td>{{ '%+.1f'|format(comp_curr[0].weekly_hours - comp_prev[0].weekly_hours) }} hrs</td>
+            </tr>
+            <tr>
+              <td class="fw-semibold">Sleep Hours / Night</td>
+              <td>{{ comp_prev[0].sleep_hours }} hrs</td>
+              <td>{{ comp_curr[0].sleep_hours }} hrs</td>
+              <td>{{ '%+.1f'|format(comp_curr[0].sleep_hours - comp_prev[0].sleep_hours) }} hrs</td>
+            </tr>
+            <tr>
+              <td class="fw-semibold">Deadline Pressure (1–10)</td>
+              <td>{{ comp_prev[0].deadline_pressure }}</td>
+              <td>{{ comp_curr[0].deadline_pressure }}</td>
+              <td>{{ '%+d'|format(comp_curr[0].deadline_pressure - comp_prev[0].deadline_pressure) }}</td>
+            </tr>
+            <tr>
+              <td class="fw-semibold">Manager Support (1–10)</td>
+              <td>{{ comp_prev[0].manager_support }}</td>
+              <td>{{ comp_curr[0].manager_support }}</td>
+              <td>{{ '%+d'|format(comp_curr[0].manager_support - comp_prev[0].manager_support) }}</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+    {% endif %}
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+{% if chart_labels %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.4/dist/chart.umd.min.js"></script>
+<script>
+  const ctx = document.getElementById("trendChart");
+  new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: {{ chart_labels|tojson }},
+      datasets: [{
+        label: "Stress Risk (%)",
+        data: {{ chart_values|tojson }},
+        borderColor: "#2563eb",
+        backgroundColor: "rgba(37, 99, 235, 0.12)",
+        fill: true,
+        tension: 0.35,
+        pointRadius: 5,
+        pointBackgroundColor: "#2563eb",
+        borderWidth: 2.5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } },
+        x: { grid: { display: false } }
+      }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

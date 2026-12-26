@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+{% block title %}System Health &amp; Backups{% endblock %}
+{% block page_heading %}System Health, Persistence &amp; Backups{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-4">
+  <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Backend Status</div><div class="kpi-value text-success fs-4">{{ health.status|upper }}</div></div></div>
+  <div class="col-sm-6 col-xl-3">
+    <div class="kpi-card">
+      <div class="kpi-label">Database Engine</div>
+      <div class="kpi-value fs-6 mt-2 {% if 'PostgreSQL' in db_label or 'MySQL' in db_label %}text-success{% else %}text-warning{% endif %}">
+        {{ db_label }}
+      </div>
+    </div>
+  </div>
+  <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">ML Model</div><div class="kpi-value fs-5">{{ health.active_model }}</div></div></div>
+  <div class="col-sm-6 col-xl-3"><div class="kpi-card"><div class="kpi-label">Uptime</div><div class="kpi-value fs-4">{{ health.uptime_minutes }} min</div></div></div>
+</div>
+
+{% if 'fallback' in db_label|lower %}
+<div class="alert alert-warning border-0 shadow-sm rounded-3 small mb-4">
+  <i class="bi bi-exclamation-triangle-fill me-1"></i>
+  <strong>Local SQLite Fallback Active:</strong> On cloud platforms like Render, local files reset on redeploy.
+  Set a persistent PostgreSQL <code>DATABASE_URL</code> (Neon, Supabase, or Render PostgreSQL) in your environment variables to prevent data loss.
+</div>
+{% endif %}
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="kpi-card"><div class="kpi-label">Total Predictions</div><div class="kpi-value">{{ health.total_predictions }}</div></div></div>
+  <div class="col-md-4"><div class="kpi-card"><div class="kpi-label">Public Anonymous Events</div><div class="kpi-value">{{ health.total_events }}</div></div></div>
+  <div class="col-md-4"><div class="kpi-card"><div class="kpi-label">Logged System Errors</div><div class="kpi-value text-danger">{{ health.error_count }}</div></div></div>
+</div>
+
+<div class="row g-4 mb-4">
+  <div class="col-lg-6">
+    <div class="surface-card h-100">
+      <h6 class="fw-bold mb-1">Export Full Backup</h6>
+      <p class="small text-muted mb-3">Creates a timestamped snapshot entry inside the database and downloads a portable JSON backup.</p>
+      <div class="d-flex flex-wrap gap-2">
+        <a href="{{ url_for('backup_json') }}" class="btn btn-primary btn-sm px-3">
+          <i class="bi bi-filetype-json me-1"></i>Export Full Backup (JSON)
+        </a>
+        {% if 'SQLite' in db_label %}
+        <a href="{{ url_for('backup_db') }}" class="btn btn-outline-dark btn-sm px-3">
+          <i class="bi bi-database-down me-1"></i>Download SQLite (.db)
+        </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-6">
+    <div class="surface-card h-100">
+      <h6 class="fw-bold mb-1">Restore from JSON Backup</h6>
+      <p class="small text-muted mb-3">Safely restores missing users, settings, and recovery goals without overwriting or wiping existing records.</p>
+      <form method="post" action="{{ url_for('restore_json') }}" enctype="multipart/form-data" class="d-flex flex-wrap gap-2 align-items-center">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="file" name="backup_file" accept=".json,application/json" class="form-control form-control-sm" style="max-width: 280px;" required />
+        <button type="submit" class="btn btn-outline-success btn-sm px-3">
+          <i class="bi bi-upload me-1"></i>Restore Safely
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div class="surface-card mb-4">
+  <h6 class="fw-bold mb-3">Recent Backup Snapshots</h6>
+  <div class="table-responsive">
+    <table class="table table-sm small mb-0">
+      <thead class="table-light"><tr><th>Timestamp</th><th>Snapshot Name</th><th>Created By</th><th>Record Counts</th></tr></thead>
+      <tbody>
+        {% for b in backups %}
+        <tr>
+          <td class="text-muted">{{ b.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td>
+          <td class="fw-semibold">{{ b.backup_name }}</td>
+          <td>{{ b.created_by }}</td>
+          <td><code>{{ b.record_counts_json }}</code></td>
+        </tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-3">No backups exported yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="surface-card">
+  <h6 class="fw-bold mb-3">Recent System Errors</h6>
+  <div class="table-responsive">
+    <table class="table table-sm small mb-0">
+      <thead class="table-light"><tr><th>Timestamp</th><th>Endpoint</th><th>Type</th><th>Message</th></tr></thead>
+      <tbody>
+        {% for err in errors %}
+        <tr><td class="text-muted">{{ err.created_at.strftime('%Y-%m-%d %H:%M:%S') }}</td><td><code>{{ err.endpoint }}</code></td><td>{{ err.error_type }}</td><td>{{ err.message[:140] }}</td></tr>
+        {% else %}
+        <tr><td colspan="4" class="text-center text-muted py-4">No system errors logged.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

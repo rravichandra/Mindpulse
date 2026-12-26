@@ -1,0 +1,272 @@
+{% extends "public_base.html" %}
+{% block title %}MindPulse AI — Explainable Workplace Stress Intelligence{% endblock %}
+
+{% block content %}
+<!-- Hero Section -->
+<section class="hero-gradient py-5">
+  <div class="container py-4 py-lg-5">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-7">
+        <div class="d-inline-flex align-items-center gap-2 rounded-pill border bg-body px-3 py-1 mb-4 shadow-sm small fw-semibold">
+          <span class="badge rounded-pill bg-primary">XAI</span>
+          <span class="text-body-secondary">Explainable Stress Intelligence &bull; Privacy-First</span>
+        </div>
+        <h1 class="display-4 fw-bold mb-3" style="line-height: 1.12;">
+          Understand Workplace Stress Clearly with <span class="gradient-text">Explainable AI</span>
+        </h1>
+        <p class="lead text-body-secondary mb-4 pe-lg-4" style="font-size: 1.12rem; line-height: 1.65;">
+          MindPulse AI delivers fast, private stress risk predictions backed by transparent SHAP feature attributions,
+          an interactive What-If simulator, and personalized recovery plans.
+        </p>
+        <div class="d-flex flex-wrap gap-3">
+          <a href="{{ url_for('public_assess') }}" class="btn btn-primary btn-lg px-4 py-3">
+            <i class="bi bi-clipboard2-pulse me-2"></i>Start Stress Assessment
+          </a>
+          <a href="#how-it-works" class="btn btn-outline-secondary btn-lg px-4 py-3">
+            See How It Works
+          </a>
+        </div>
+        <div class="d-flex flex-wrap gap-4 mt-4 pt-3 border-top border-secondary border-opacity-10 small fw-medium text-body-secondary">
+          <span><i class="bi bi-shield-check text-success me-1"></i>Private Account Storage</span>
+          <span><i class="bi bi-cpu text-primary me-1"></i>SHAP Explanations</span>
+          <span><i class="bi bi-sliders text-info me-1"></i>What-If Simulator</span>
+          <span><i class="bi bi-file-earmark-pdf text-danger me-1"></i>Instant PDF Report</span>
+        </div>
+      </div>
+
+      <div class="col-lg-5">
+        <div class="feature-card bg-body shadow-lg p-4 position-relative" style="border-radius: 22px;">
+          <div class="d-flex justify-content-between align-items-center mb-3">
+            <div>
+              <div class="fw-bold small text-uppercase text-body-secondary" style="letter-spacing:0.05em;">Live Assessment Preview</div>
+              <div class="text-body-secondary" style="font-size:0.76rem;">Transparent XAI Output</div>
+            </div>
+            <span class="badge rounded-pill bg-success-subtle text-success border border-success-subtle px-3 py-2">
+              <i class="bi bi-broadcast me-1"></i>Active Engine
+            </span>
+          </div>
+
+          <div class="p-3 rounded-4 bg-body-tertiary border mb-3">
+            <div class="d-flex justify-content-between align-items-center mb-1">
+              <span class="small text-body-secondary fw-medium">Predicted Risk Tier</span>
+              <span class="small fw-bold text-warning">52% Probability</span>
+            </div>
+            <div class="d-flex align-items-baseline justify-content-between mb-2">
+              <span class="fs-2 fw-bold text-body">Moderate</span>
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle">Actionable</span>
+            </div>
+            <div class="progress rounded-pill" style="height: 9px;">
+              <div class="progress-bar bg-warning rounded-pill" style="width: 52%;"></div>
+            </div>
+          </div>
+
+          <div class="d-flex flex-column gap-2 small mb-3">
+            <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 bg-danger-subtle bg-opacity-50">
+              <span class="fw-medium"><i class="bi bi-arrow-up-right-circle-fill text-danger me-2"></i>Top Risk Drivers</span>
+              <span class="text-danger fw-bold">Weekly Hours, Pressure</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 bg-success-subtle bg-opacity-50">
+              <span class="fw-medium"><i class="bi bi-shield-fill-check text-success me-2"></i>Protective Factors</span>
+              <span class="text-success fw-bold">Sleep, Manager Support</span>
+            </div>
+            <div class="d-flex justify-content-between align-items-center p-2 px-3 rounded-3 bg-primary-subtle bg-opacity-50">
+              <span class="fw-medium"><i class="bi bi-sliders2 text-primary me-2"></i>Interactive Output</span>
+              <span class="text-primary fw-bold">What-If + PDF Report</span>
+            </div>
+          </div>
+
+          <div class="text-center pt-2 border-top small text-body-secondary">
+            17 raw factors + 3 engineered workload indices
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Metrics Strip -->
+<section class="py-4 border-top border-bottom bg-body-tertiary">
+  <div class="container">
+    <div class="row g-3 text-center">
+      <div class="col-6 col-md-3">
+        <div class="fs-3 fw-bold gradient-text">20</div>
+        <div class="small text-body-secondary fw-medium">Analyzed Features</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fs-3 fw-bold gradient-text">5</div>
+        <div class="small text-body-secondary fw-medium">Benchmarked ML Models</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fs-3 fw-bold gradient-text">&lt; 2 min</div>
+        <div class="small text-body-secondary fw-medium">Assessment Time</div>
+      </div>
+      <div class="col-6 col-md-3">
+        <div class="fs-3 fw-bold gradient-text">100%</div>
+        <div class="small text-body-secondary fw-medium">Explainable Outputs</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Workplace Stress Awareness -->
+<section id="awareness" class="py-5 my-2">
+  <div class="container">
+    <div class="text-center mx-auto mb-5" style="max-width: 680px;">
+      <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold small text-uppercase mb-2">Awareness</span>
+      <h2 class="display-6 fw-bold mt-1">Why Early Stress Visibility Matters</h2>
+      <p class="text-body-secondary mb-0">Extended work hours, frequent on-call rotations, and chronic sleep debt often compound silently before burnout impacts performance and well-being.</p>
+    </div>
+    <div class="row g-4">
+      <div class="col-md-4">
+        <div class="feature-card bg-body">
+          <div class="icon-pill bg-primary-subtle text-primary"><i class="bi bi-clock-history"></i></div>
+          <h5 class="fw-bold mb-2">Detect Overload Early</h5>
+          <p class="small text-body-secondary mb-0" style="line-height:1.6;">Track rising work-to-sleep ratios and unbuffered deadline pressure before chronic fatigue escalates.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card bg-body">
+          <div class="icon-pill bg-success-subtle text-success"><i class="bi bi-eye"></i></div>
+          <h5 class="fw-bold mb-2">Transparent Reasoning</h5>
+          <p class="small text-body-secondary mb-0" style="line-height:1.6;">Replace opaque scores with clear SHAP attribution charts showing exactly which habits raised or lowered risk.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card bg-body">
+          <div class="icon-pill bg-warning-subtle text-warning-emphasis"><i class="bi bi-compass"></i></div>
+          <h5 class="fw-bold mb-2">Actionable Recovery Plans</h5>
+          <p class="small text-body-secondary mb-0" style="line-height:1.6;">Receive practical recommendations and simulate workload changes in real time before making adjustments.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- How It Works -->
+<section id="how-it-works" class="py-5 bg-body-tertiary">
+  <div class="container py-2">
+    <div class="text-center mx-auto mb-5" style="max-width: 620px;">
+      <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold small text-uppercase mb-2">Workflow</span>
+      <h2 class="display-6 fw-bold mt-1">Three Steps to Clear Insights</h2>
+    </div>
+    <div class="row g-4 text-center">
+      <div class="col-md-4">
+        <div class="feature-card bg-body">
+          <div class="step-badge mx-auto mb-3">1</div>
+          <h5 class="fw-bold mb-2">Sign In &amp; Assess</h5>
+          <p class="small text-body-secondary mb-0" style="line-height:1.6;">Create a private account and submit your role, workload, sleep, and support metrics in under 2 minutes.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card bg-body">
+          <div class="step-badge mx-auto mb-3">2</div>
+          <h5 class="fw-bold mb-2">ML &amp; SHAP Analysis</h5>
+          <p class="small text-body-secondary mb-0" style="line-height:1.6;">Our benchmarked classifier predicts your risk tier while SHAP computes upward and downward feature impacts.</p>
+        </div>
+      </div>
+      <div class="col-md-4">
+        <div class="feature-card bg-body">
+          <div class="step-badge mx-auto mb-3">3</div>
+          <h5 class="fw-bold mb-2">Simulate &amp; Export PDF</h5>
+          <p class="small text-body-secondary mb-0" style="line-height:1.6;">Adjust sliders in the What-If simulator, review plain-English guidance, and download your private PDF report.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Explainable AI & Technology -->
+<section id="explainable-ai" class="py-5 my-2">
+  <div class="container">
+    <div class="row align-items-center g-5">
+      <div class="col-lg-6">
+        <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold small text-uppercase mb-2">Explainable AI</span>
+        <h2 class="display-6 fw-bold mt-1 mb-3">Built for Transparency, Not Black-Box Guesses</h2>
+        <p class="text-body-secondary mb-4" style="line-height:1.7;">
+          MindPulse AI benchmarks <strong>Logistic Regression, Random Forest, Gradient Boosting, SVM (RBF), and XGBoost</strong>
+          using ROC-AUC, PR-AUC, and weighted F1. Every prediction is paired with <strong>SHAP (SHapley Additive exPlanations)</strong>
+          translated into clear, plain-English insights.
+        </p>
+        <div class="p-4 rounded-4 border-start border-4 border-primary bg-body-tertiary small shadow-sm">
+          <i class="bi bi-quote text-primary fs-4 d-block mb-1"></i>
+          <em class="fs-6 text-body">“Your predicted workplace stress risk is elevated. Long working hours and deadline pressure pushed the score upward, while stronger manager support and sleep helped reduce it.”</em>
+        </div>
+      </div>
+      <div class="col-lg-6">
+        <div class="row g-3">
+          <div class="col-6">
+            <div class="feature-card bg-body">
+              <div class="icon-pill bg-primary-subtle text-primary mb-3" style="width:42px;height:42px;font-size:1.15rem;"><i class="bi bi-diagram-3"></i></div>
+              <h6 class="fw-bold mb-1">Scikit-Learn &amp; XGBoost</h6>
+              <small class="text-body-secondary">Leakage-free pipelines with ROC-AUC &amp; PR-AUC tracking</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="feature-card bg-body">
+              <div class="icon-pill bg-success-subtle text-success mb-3" style="width:42px;height:42px;font-size:1.15rem;"><i class="bi bi-bar-chart-steps"></i></div>
+              <h6 class="fw-bold mb-1">SHAP Engine</h6>
+              <small class="text-body-secondary">Local per-user &amp; global workforce attributions</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="feature-card bg-body">
+              <div class="icon-pill bg-danger-subtle text-danger mb-3" style="width:42px;height:42px;font-size:1.15rem;"><i class="bi bi-file-earmark-pdf"></i></div>
+              <h6 class="fw-bold mb-1">ReportLab PDF</h6>
+              <small class="text-body-secondary">Executive &amp; individual downloadable summaries</small>
+            </div>
+          </div>
+          <div class="col-6">
+            <div class="feature-card bg-body">
+              <div class="icon-pill bg-info-subtle text-info-emphasis mb-3" style="width:42px;height:42px;font-size:1.15rem;"><i class="bi bi-database-check"></i></div>
+              <h6 class="fw-bold mb-1">SQLAlchemy ORM</h6>
+              <small class="text-body-secondary">10 normalized tables, SQLite &amp; PostgreSQL ready</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- FAQ -->
+<section id="faq" class="py-5 bg-body-tertiary">
+  <div class="container py-2" style="max-width: 820px;">
+    <div class="text-center mb-4">
+      <span class="badge rounded-pill bg-primary-subtle text-primary px-3 py-2 fw-semibold small text-uppercase mb-2">FAQ</span>
+      <h2 class="display-6 fw-bold mt-1">Frequently Asked Questions</h2>
+    </div>
+    <div class="accordion rounded-4 overflow-hidden shadow-sm border" id="faqAcc">
+      <div class="accordion-item border-0 border-bottom">
+        <h2 class="accordion-header"><button class="accordion-button fw-semibold" data-bs-toggle="collapse" data-bs-target="#q1">Why do I need an account to take the assessment?</button></h2>
+        <div id="q1" class="accordion-collapse collapse show" data-bs-parent="#faqAcc"><div class="accordion-body small text-body-secondary" style="line-height:1.65;">A free account keeps your assessment history, What-If simulations, and PDF reports protected with strict ownership checks so only you (or authorized administrators) can view your results.</div></div>
+      </div>
+      <div class="accordion-item border-0 border-bottom">
+        <h2 class="accordion-header"><button class="accordion-button collapsed fw-semibold" data-bs-toggle="collapse" data-bs-target="#q2">Is MindPulse AI a medical diagnosis tool?</button></h2>
+        <div id="q2" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body small text-body-secondary" style="line-height:1.65;">No. MindPulse AI is a voluntary workplace wellness awareness and analytics platform. If you experience severe or persistent stress, please consult a qualified healthcare professional.</div></div>
+      </div>
+      <div class="accordion-item border-0">
+        <h2 class="accordion-header"><button class="accordion-button collapsed fw-semibold" data-bs-toggle="collapse" data-bs-target="#q3">How are my stress predictions explained?</button></h2>
+        <div id="q3" class="accordion-collapse collapse" data-bs-parent="#faqAcc"><div class="accordion-body small text-body-secondary" style="line-height:1.65;">Every result includes local feature-attribution charts (SHAP or pure-Python contribution bars), a plain-English explanation of risk drivers and protective factors, and tailored recovery steps.</div></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Final CTA Banner -->
+<section class="py-5">
+  <div class="container">
+    <div class="cta-banner p-5 text-center">
+      <h2 class="display-6 fw-bold mb-2">Ready to Check Your Workplace Stress Risk?</h2>
+      <p class="text-white-50 mb-4 mx-auto" style="max-width: 560px;">Takes less than 2 minutes. Get an instant risk score, transparent SHAP breakdown, What-If simulator, and downloadable PDF summary.</p>
+      <div class="d-flex flex-wrap justify-content-center gap-3">
+        <a href="{{ url_for('public_assess') }}" class="btn btn-light btn-lg px-5 py-3 text-primary fw-bold shadow">
+          Start Stress Assessment
+        </a>
+        <a href="{{ url_for('user_register') }}" class="btn btn-outline-light btn-lg px-4 py-3">
+          Create Free Account
+        </a>
+      </div>
+    </div>
+  </div>
+</section>
+{% endblock %}

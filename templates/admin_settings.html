@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}System Settings | MindPulse AI{% endblock %}
+{% block page_heading %}Risk Thresholds &amp; Retention Settings{% endblock %}
+
+{% block content %}
+<div class="row g-4">
+  <div class="col-lg-7">
+    <div class="surface-card">
+      <h6 class="fw-bold mb-1">Configurable Stress Risk Cutoffs</h6>
+      <p class="small text-muted mb-3">Control how department heatmaps and early-warning alerts classify stress probabilities.</p>
+      <form method="post" action="{{ url_for('admin_settings') }}">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="save_thresholds" />
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Low / Moderate Cutoff (%)</label>
+            <input type="number" name="risk_low_max" min="10" max="60" value="{{ risk_low_max }}" class="form-control" required />
+            <div class="form-text">Scores below this value are classified as <strong>Low</strong>.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">High-Risk Cutoff (%)</label>
+            <input type="number" name="risk_high_min" min="40" max="95" value="{{ risk_high_min }}" class="form-control" required />
+            <div class="form-text">Scores at or above this value trigger <strong>High-Risk</strong> alerts.</div>
+          </div>
+          <div class="col-md-6">
+            <label class="form-label small fw-semibold">Audit Log Retention (Days)</label>
+            <input type="number" name="log_retention_days" min="7" max="3650" value="{{ log_retention_days }}" class="form-control" required />
+            <div class="form-text">Logs older than this window can be purged safely below.</div>
+          </div>
+        </div>
+        <div class="mt-4">
+          <button type="submit" class="btn btn-primary px-4"><i class="bi bi-check2-circle me-1"></i>Save Settings</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="surface-card h-100">
+      <h6 class="fw-bold mb-1">Audit Log Cleanup</h6>
+      <p class="small text-muted mb-3">Remove activity logs older than <strong>{{ log_retention_days }} days</strong> to keep database queries fast and lean.</p>
+      <div class="p-3 rounded-3 bg-light border mb-3 small">
+        <div class="d-flex justify-content-between mb-1"><span class="text-muted">Total Activity Logs</span><span class="fw-bold">{{ total_logs }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Logs Eligible for Cleanup</span><span class="fw-bold text-primary">{{ old_logs }}</span></div>
+      </div>
+      <form method="post" action="{{ url_for('admin_settings') }}" onsubmit="return confirm('Purge activity logs older than {{ log_retention_days }} days?');">
+        <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+        <input type="hidden" name="action" value="cleanup_logs" />
+        <button type="submit" class="btn btn-outline-danger w-100" {% if old_logs == 0 %}disabled{% endif %}>
+          <i class="bi bi-trash3 me-1"></i>Purge Old Activity Logs ({{ old_logs }})
+        </button>
+      </form>
+    </div>
+  </div>
+</div>
+{% endblock %}

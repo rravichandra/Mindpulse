@@ -1,0 +1,80 @@
+{% extends "public_base.html" %}
+{% block title %}Create Account{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 500px;">
+  <div class="feature-card bg-body shadow-sm p-4 p-md-5">
+    <div class="text-center mb-4">
+      <div class="mp-logo-mark mb-2" style="width:46px;height:46px;font-size:1.3rem;"><i class="bi bi-person-plus"></i></div>
+      <h4 class="fw-bold mb-1">Create Your Account</h4>
+      <p class="small text-body-secondary mb-0">Register to take your stress assessment and securely track your reports.</p>
+    </div>
+
+    <form method="post" action="{{ url_for('user_register') }}">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Full Name *</label>
+        <input type="text" name="full_name" class="form-control" placeholder="e.g. Ananya Nair" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Email Address *</label>
+        <input type="email" name="email" class="form-control" placeholder="you@company.com" required />
+      </div>
+      <div class="mb-3">
+        <label class="form-label small fw-semibold">Department (Optional)</label>
+        <select name="department" class="form-select">
+          <option value="">Prefer not to say</option>
+          {% for d in departments %}<option value="{{ d }}">{{ d }}</option>{% endfor %}
+        </select>
+      </div>
+      <div class="mb-2">
+        <label class="form-label small fw-semibold">Password *</label>
+        <div class="input-group">
+          <input type="password" id="regPw" name="password" class="form-control" minlength="10" placeholder="Min 10 chars (A-Z, a-z, 0-9, !@#)" required />
+          <button class="btn btn-outline-secondary" type="button" id="toggleRegPw"><i class="bi bi-eye"></i></button>
+        </div>
+        <div class="progress mt-2" style="height:5px;"><div class="progress-bar" id="pwBar" style="width:0%;"></div></div>
+        <small class="text-body-secondary" id="pwHint">Use 10+ characters with upper, lower, number, and symbol.</small>
+      </div>
+      <div class="mb-3 mt-3">
+        <label class="form-label small fw-semibold">Confirm Password *</label>
+        <input type="password" name="confirm_password" class="form-control" minlength="10" required />
+      </div>
+      <div class="form-check mb-4">
+        <input class="form-check-input" type="checkbox" name="consent" id="consentCheck" required />
+        <label class="form-check-label small text-body-secondary" for="consentCheck">
+          I agree that my assessment responses are processed solely for workplace wellness awareness and are not a medical diagnosis.
+        </label>
+      </div>
+      <button type="submit" class="btn btn-primary w-100 py-2 fw-semibold">Create Account &amp; Continue</button>
+    </form>
+
+    <div class="text-center mt-3 small">
+      Already have an account? <a href="{{ url_for('user_login') }}" class="fw-semibold text-decoration-none">Sign In</a>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const pw = document.getElementById("regPw");
+  const bar = document.getElementById("pwBar");
+  const hint = document.getElementById("pwHint");
+  document.getElementById("toggleRegPw").addEventListener("click", () => {
+    pw.type = pw.type === "password" ? "text" : "password";
+  });
+  pw.addEventListener("input", () => {
+    const v = pw.value;
+    let score = 0;
+    if (v.length >= 10) score += 25;
+    if (/[A-Z]/.test(v)) score += 20;
+    if (/[a-z]/.test(v)) score += 15;
+    if (/[0-9]/.test(v)) score += 20;
+    if (/[^A-Za-z0-9]/.test(v)) score += 20;
+    bar.style.width = score + "%";
+    bar.className = "progress-bar " + (score >= 85 ? "bg-success" : score >= 50 ? "bg-warning" : "bg-danger");
+    hint.textContent = score >= 100 ? "Strong password." : "Use 10+ characters with upper, lower, number, and symbol.";
+  });
+</script>
+{% endblock %}

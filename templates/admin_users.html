@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}Registered Users{% endblock %}
+{% block page_heading %}Registered User Accounts{% endblock %}
+
+{% block content %}
+<div class="surface-card">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead class="table-light">
+        <tr><th>Name</th><th>Email</th><th>Department</th><th>Assessments</th><th>Status</th><th>Last Login</th><th>Joined</th></tr>
+      </thead>
+      <tbody>
+        {% for u, count in users %}
+        <tr>
+          <td class="fw-semibold">{{ u.full_name }}</td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.department or '—' }}</td>
+          <td><span class="badge bg-primary-subtle text-primary">{{ count }}</span></td>
+          <td>
+            {% if u.locked_until and u.locked_until > now %}
+              <span class="badge bg-danger-subtle text-danger">Locked</span>
+            {% else %}
+              <span class="badge bg-success-subtle text-success">Active</span>
+            {% endif %}
+          </td>
+          <td class="text-muted">{{ u.last_login.strftime('%d %b %Y, %H:%M') if u.last_login else 'Never' }}</td>
+          <td class="text-muted">{{ u.created_at.strftime('%d %b %Y') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No registered user accounts yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

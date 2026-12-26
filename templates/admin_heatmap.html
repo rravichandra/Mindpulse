@@ -1,0 +1,87 @@
+{% extends "base.html" %}
+{% block title %}Department Heatmap | MindPulse AI{% endblock %}
+{% block page_heading %}Department Risk Heatmap{% endblock %}
+
+{% block content %}
+<div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+  <div>
+    <h6 class="text-muted mb-0">Compare burnout risk, workload pressure, and sleep debt across teams to spot early-warning hotspots.</h6>
+  </div>
+  <a href="{{ url_for('analytics') }}" class="btn btn-outline-secondary btn-sm"><i class="bi bi-bar-chart-line me-1"></i>Full Analytics</a>
+</div>
+
+<div class="surface-card mb-4">
+  <div class="table-responsive">
+    <table class="table align-middle mb-0">
+      <thead>
+        <tr>
+          <th>Department</th>
+          <th class="text-center">Assessments</th>
+          <th class="text-center">Avg Risk Score</th>
+          <th class="text-center">High-Risk %</th>
+          <th class="text-center">Avg Weekly Hrs</th>
+          <th class="text-center">Avg Sleep Hrs</th>
+          <th class="text-center">Early-Warning Status</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for row in dept_rows %}
+        <tr>
+          <td class="fw-semibold">{{ row.department }}</td>
+          <td class="text-center">{{ row.count }}</td>
+          <td class="text-center">
+            <span class="badge rounded-pill px-3 py-2 {% if row.avg_risk >= high_cut %}badge-high{% elif row.avg_risk >= low_cut %}badge-moderate{% else %}badge-low{% endif %}">
+              {{ row.avg_risk }}%
+            </span>
+          </td>
+          <td class="text-center fw-semibold">{{ row.high_pct }}%</td>
+          <td class="text-center">{{ row.avg_hours }} h</td>
+          <td class="text-center">{{ row.avg_sleep }} h</td>
+          <td class="text-center">
+            {% if row.status == 'Critical' %}
+              <span class="badge bg-danger-subtle text-danger border border-danger-subtle"><i class="bi bi-exclamation-triangle-fill me-1"></i>Critical Watch</span>
+            {% elif row.status == 'Elevated' %}
+              <span class="badge bg-warning-subtle text-warning-emphasis border border-warning-subtle"><i class="bi bi-eye-fill me-1"></i>Monitor Closely</span>
+            {% else %}
+              <span class="badge bg-success-subtle text-success border border-success-subtle"><i class="bi bi-check-circle-fill me-1"></i>Healthy</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% else %}
+        <tr><td colspan="7" class="text-center text-muted py-4">No assessment records available yet.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+{% if dept_rows %}
+<div class="surface-card">
+  <h6 class="fw-bold mb-3">Average Risk Score by Department</h6>
+  <div style="height: 290px;"><canvas id="heatmapBar"></canvas></div>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% if dept_rows %}
+<script>
+  const labels = {{ dept_rows|map(attribute='department')|list|tojson }};
+  const values = {{ dept_rows|map(attribute='avg_risk')|list|tojson }};
+  const colors = values.map(v => v >= {{ high_cut }} ? "#dc2626" : (v >= {{ low_cut }} ? "#d97706" : "#16a34a"));
+  new Chart(document.getElementById("heatmapBar"), {
+    type: "bar",
+    data: {
+      labels,
+      datasets: [{ label: "Avg Stress Risk (%)", data: values, backgroundColor: colors, borderRadius: 8 }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: { y: { beginAtZero: true, max: 100, ticks: { callback: v => v + "%" } } }
+    }
+  });
+</script>
+{% endif %}
+{% endblock %}

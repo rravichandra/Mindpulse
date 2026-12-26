@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Assessment Result{% endblock %}
+{% block page_heading %}Assessment Result — {{ employee.name }}{% endblock %}
+
+{% block content %}
+<div class="row g-3 mb-3">
+  <div class="col-lg-8">
+    <div class="surface-card h-100 border-start border-5 {% if prediction.predicted_category == 'High' %}border-danger{% elif prediction.predicted_category == 'Moderate' %}border-warning{% else %}border-success{% endif %}">
+      <div class="d-flex justify-content-between align-items-start flex-wrap gap-2">
+        <div>
+          <span class="badge rounded-pill {% if prediction.predicted_category == 'High' %}badge-high{% elif prediction.predicted_category == 'Moderate' %}badge-moderate{% else %}badge-low{% endif %} mb-2">
+            {{ prediction.predicted_category }} Stress &bull; {{ prediction.risk_level }} Risk
+          </span>
+          <h3 class="fw-bold mb-1">{{ (prediction.risk_probability * 100)|round(1) }}% Estimated Stress Probability</h3>
+          <p class="text-muted small mb-0">
+            {{ employee.employee_code }} &bull; {{ employee.department }} / {{ assessment.job_role }} &bull; {{ assessment.assessment_date.strftime('%d %b %Y, %H:%M') }}
+          </p>
+        </div>
+        <div class="d-flex gap-2">
+          <a href="{{ url_for('assessment_pdf', assessment_id=assessment.id) }}" class="btn btn-dark btn-sm"><i class="bi bi-file-earmark-pdf me-1"></i>Download PDF</a>
+          <a href="{{ url_for('assess', employee_id=employee.id) }}" class="btn btn-outline-primary btn-sm">Re-Assess</a>
+        </div>
+      </div>
+      <div class="progress mt-3" style="height: 12px;">
+        <div class="progress-bar {% if prediction.predicted_category == 'High' %}bg-danger{% elif prediction.predicted_category == 'Moderate' %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ (prediction.risk_probability * 100)|round(1) }}%;"></div>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="surface-card h-100">
+      <div class="kpi-label mb-2">Engineered Indicators</div>
+      <div class="d-flex justify-content-between py-1 border-bottom small"><span>Work-to-Sleep Ratio</span><strong>{{ assessment.hours_to_sleep_ratio }}</strong></div>
+      <div class="d-flex justify-content-between py-1 border-bottom small"><span>Pressure–Support Gap</span><strong>{{ "%+.1f"|format(assessment.pressure_support_gap) }}</strong></div>
+      <div class="d-flex justify-content-between py-1 border-bottom small"><span>Overload Index</span><strong>{{ assessment.overload_index }}</strong></div>
+      <div class="d-flex justify-content-between py-1 small"><span>Explanation Method</span><strong>{{ prediction.explanation_method }}</strong></div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3 mb-3">
+  <div class="col-lg-7">
+    <div class="surface-card h-100">
+      <h6 class="fw-bold mb-3">Local Prediction Explanation ({{ prediction.explanation_method }})</h6>
+      {% if prediction.explanation_image %}
+        <img src="{{ url_for('serve_output', filename=prediction.explanation_image) }}" class="img-fluid rounded border" alt="SHAP Waterfall Explanation" />
+      {% else %}
+        <p class="text-muted small">Explanation chart unavailable.</p>
+      {% endif %}
+      <small class="text-muted d-block mt-2">Positive scores push the prediction toward higher stress risk; negative scores act as protective factors.</small>
+    </div>
+  </div>
+
+  <div class="col-lg-5">
+    <div class="surface-card h-100">
+      <h6 class="fw-bold text-danger mb-2"><i class="bi bi-arrow-up-right-circle me-1"></i>Stress Risk Contributors</h6>
+      <ul class="list-group list-group-flush small mb-3">
+        {% for f in risk_factors %}
+          <li class="list-group-item d-flex justify-content-between px-0"><span>{{ f.feature }}</span><span class="badge badge-high">+{{ "%.3f"|format(f.impact) }}</span></li>
+        {% else %}
+          <li class="list-group-item px-0 text-muted">No major positive risk contributors.</li>
+        {% endfor %}
+      </ul>
+
+      <h6 class="fw-bold text-success mb-2"><i class="bi bi-shield-check me-1"></i>Protective Factors</h6>
+      <ul class="list-group list-group-flush small">
+        {% for f in protective_factors %}
+          <li class="list-group-item d-flex justify-content-between px-0"><span>{{ f.feature }}</span><span class="badge badge-low">{{ "%.3f"|format(f.impact) }}</span></li>
+        {% else %}
+          <li class="list-group-item px-0 text-muted">No strong protective factors identified.</li>
+        {% endfor %}
+      </ul>
+    </div>
+  </div>
+</div>
+
+<div class="surface-card">
+  <h6 class="fw-bold mb-2">Personalized Recommendations</h6>
+  <ul class="mb-0 small">
+    {% for r in recommendations %}<li class="mb-1">{{ r }}</li>{% endfor %}
+  </ul>
+</div>
+{% endblock %}

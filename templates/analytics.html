@@ -1,0 +1,39 @@
+{% extends "base.html" %}
+{% block title %}Analytics{% endblock %}
+{% block page_heading %}Workforce Stress Analytics (Live SQLite Data){% endblock %}
+
+{% block content %}
+<div class="row g-3">
+  <div class="col-lg-4"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">1. Overall Stress Distribution</h6><canvas id="c1"></canvas></div></div>
+  <div class="col-lg-8"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">2. Department-Wise Avg. Stress (%)</h6><canvas id="c2"></canvas></div></div>
+
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">3. Monthly Stress Trends (%)</h6><canvas id="c3"></canvas></div></div>
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">4. Job-Role-Wise Avg. Stress (%)</h6><canvas id="c4"></canvas></div></div>
+
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">5. Experience vs. Stress Risk</h6><canvas id="c5"></canvas></div></div>
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">6. Work-Mode vs. Avg. Stress (%)</h6><canvas id="c6"></canvas></div></div>
+
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">7. Working Hours vs. Stress Risk</h6><canvas id="c7"></canvas></div></div>
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">8. Sleep Duration vs. Stress Risk</h6><canvas id="c8"></canvas></div></div>
+
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">9. High-Risk Employees by Department</h6><canvas id="c9"></canvas></div></div>
+  <div class="col-lg-6"><div class="surface-card h-100"><h6 class="fw-bold small text-uppercase text-muted">10. Assessment Activity Over Time</h6><canvas id="c10"></canvas></div></div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+fetch("{{ url_for('api_analytics') }}").then(r => r.json()).then(d => {
+  new Chart(c1, { type: "doughnut", data: { labels: ["Low", "Moderate", "High"], datasets: [{ data: [d.distribution.Low, d.distribution.Moderate, d.distribution.High], backgroundColor: ["#10b981", "#f59e0b", "#ef4444"] }] }, options: { plugins: { legend: { position: "bottom" } } } });
+  new Chart(c2, { type: "bar", data: { labels: d.department_avg.labels, datasets: [{ label: "Avg Stress %", data: d.department_avg.values, backgroundColor: "#1d4ed8", borderRadius: 6 }] }, options: { scales: { y: { beginAtZero: true, max: 100 } } } });
+  new Chart(c3, { type: "line", data: { labels: d.monthly_trend.labels, datasets: [{ label: "Avg Stress %", data: d.monthly_trend.values, borderColor: "#0f766e", backgroundColor: "rgba(15,118,110,0.12)", fill: true, tension: 0.3 }] }, options: { scales: { y: { beginAtZero: true, max: 100 } } } });
+  new Chart(c4, { type: "bar", data: { labels: d.role_avg.labels, datasets: [{ label: "Avg Stress %", data: d.role_avg.values, backgroundColor: "#2563eb", borderRadius: 6 }] }, options: { indexAxis: "y", scales: { x: { beginAtZero: true, max: 100 } } } });
+  new Chart(c5, { type: "scatter", data: { datasets: [{ label: "Employee Assessments", data: d.experience_scatter, backgroundColor: "#0d9488" }] }, options: { scales: { x: { title: { display: true, text: "Experience (Years)" } }, y: { title: { display: true, text: "Stress %" }, min: 0, max: 100 } } } });
+  new Chart(c6, { type: "bar", data: { labels: d.workmode_avg.labels, datasets: [{ label: "Avg Stress %", data: d.workmode_avg.values, backgroundColor: ["#0f766e", "#1d4ed8", "#475569"], borderRadius: 6 }] }, options: { scales: { y: { beginAtZero: true, max: 100 } } } });
+  new Chart(c7, { type: "scatter", data: { datasets: [{ label: "Employee Assessments", data: d.hours_scatter, backgroundColor: "#dc2626" }] }, options: { scales: { x: { title: { display: true, text: "Weekly Hours" } }, y: { title: { display: true, text: "Stress %" }, min: 0, max: 100 } } } });
+  new Chart(c8, { type: "scatter", data: { datasets: [{ label: "Employee Assessments", data: d.sleep_scatter, backgroundColor: "#2563eb" }] }, options: { scales: { x: { title: { display: true, text: "Sleep Hours / Night" } }, y: { title: { display: true, text: "Stress %" }, min: 0, max: 100 } } } });
+  new Chart(c9, { type: "bar", data: { labels: d.high_risk_by_dept.labels, datasets: [{ label: "High-Risk Count", data: d.high_risk_by_dept.values, backgroundColor: "#dc2626", borderRadius: 6 }] }, options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+  new Chart(c10, { type: "line", data: { labels: d.monthly_activity.labels, datasets: [{ label: "Assessments", data: d.monthly_activity.values, borderColor: "#1d4ed8", backgroundColor: "rgba(29,78,216,0.1)", fill: true, tension: 0.3 }] }, options: { scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } } } });
+});
+</script>
+{% endblock %}

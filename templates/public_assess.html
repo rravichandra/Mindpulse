@@ -1,0 +1,125 @@
+{% extends "public_base.html" %}
+{% block title %}Anonymous Stress Self-Assessment{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 820px;">
+  <div class="text-center mb-4">
+    <span class="badge bg-primary-subtle text-primary mb-2">Anonymous &bull; No Login Required</span>
+    <h2 class="fw-bold">Workplace Stress Self-Assessment</h2>
+    <p class="text-body-secondary small mb-0">Uses only variables supported by our trained ML pipeline. No name, email, or employee ID is collected.</p>
+  </div>
+
+  <!-- Progress Bar -->
+  <div class="mb-4">
+    <div class="d-flex justify-content-between small fw-semibold mb-1">
+      <span id="stepLabel">Step 1 of 4 — Role &amp; Profile</span>
+      <span id="stepPct">25%</span>
+    </div>
+    <div class="progress" style="height: 8px;">
+      <div class="progress-bar" id="stepBar" style="width: 25%;"></div>
+    </div>
+  </div>
+
+  <form method="post" id="assessForm" class="feature-card bg-body shadow-sm p-4 p-md-5">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <input type="hidden" name="started_at" id="startedAt" value="" />
+
+    <!-- Step 1 -->
+    <div class="form-step" data-step="1" data-title="Step 1 of 4 — Role & Profile">
+      <h5 class="fw-bold mb-3">A. Role &amp; Work Profile</h5>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Age</label><input type="number" name="age" min="18" max="70" value="28" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Gender (Optional)</label><select name="gender" class="form-select">{% for g in genders %}<option value="{{ g }}">{{ g }}</option>{% endfor %}</select></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Job Role</label><select name="job_role" class="form-select">{% for r in job_roles %}<option>{{ r }}</option>{% endfor %}</select></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Department (Aggregate Only)</label><select name="department_tag" class="form-select">{% for d in departments %}<option>{{ d }}</option>{% endfor %}</select></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Years of Experience</label><input type="number" step="0.5" name="years_experience" min="0" max="40" value="4" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Work Arrangement</label><select name="work_mode" class="form-select">{% for m in work_modes %}<option>{{ m }}</option>{% endfor %}</select></div>
+      </div>
+    </div>
+
+    <!-- Step 2 -->
+    <div class="form-step d-none" data-step="2" data-title="Step 2 of 4 — Workload & Daily Habits">
+      <h5 class="fw-bold mb-3">B. Workload &amp; Daily Habits</h5>
+      <div class="row g-3">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Average Weekly Work Hours</label><input type="number" step="0.5" name="weekly_hours" min="20" max="90" value="46" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Overtime Days / Month</label><input type="number" name="overtime_days_per_month" min="0" max="28" value="5" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Daily Screen Hours</label><input type="number" step="0.5" name="daily_screen_hours" min="2" max="18" value="9.5" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Meetings / Day</label><input type="number" name="meetings_per_day" min="0" max="16" value="4" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">On-Call Duty</label><select name="on_call_duty" class="form-select"><option>No</option><option>Yes</option></select></div>
+      </div>
+    </div>
+
+    <!-- Step 3 -->
+    <div class="form-step d-none" data-step="3" data-title="Step 3 of 4 — Sleep & Recovery">
+      <h5 class="fw-bold mb-3">C. Sleep &amp; Recovery</h5>
+      <div class="row g-3">
+        <div class="col-md-4"><label class="form-label small fw-semibold">Avg. Sleep Hours / Night</label><input type="number" step="0.1" name="sleep_hours" min="3" max="11" value="6.5" class="form-control" required /></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Physical Activity Days / Week</label><input type="number" name="physical_activity_days" min="0" max="7" value="2" class="form-control" required /></div>
+        <div class="col-md-4"><label class="form-label small fw-semibold">Short Breaks / Day</label><input type="number" name="breaks_per_day" min="0" max="10" value="2" class="form-control" required /></div>
+      </div>
+    </div>
+
+    <!-- Step 4 -->
+    <div class="form-step d-none" data-step="4" data-title="Step 4 of 4 — Workplace Support & Review">
+      <h5 class="fw-bold mb-3">D. Workplace Environment &amp; Support (1–5)</h5>
+      <div class="row g-3 mb-4">
+        <div class="col-md-6"><label class="form-label small fw-semibold">Deadline Pressure (1=Low, 5=Very High)</label><input type="number" name="deadline_pressure" min="1" max="5" value="3" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Manager Support (1=Poor, 5=Excellent)</label><input type="number" name="manager_support" min="1" max="5" value="3" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Work-Life Balance (1=Poor, 5=Excellent)</label><input type="number" name="work_life_balance" min="1" max="5" value="3" class="form-control" required /></div>
+        <div class="col-md-6"><label class="form-label small fw-semibold">Job Satisfaction (1=Low, 5=High)</label><input type="number" name="job_satisfaction" min="1" max="5" value="3" class="form-control" required /></div>
+      </div>
+      <div class="p-3 rounded-3 bg-body-tertiary border small" id="reviewBox"></div>
+    </div>
+
+    <!-- Navigation Buttons -->
+    <div class="d-flex justify-content-between mt-4 pt-3 border-top">
+      <button type="button" class="btn btn-outline-secondary d-none" id="prevBtn">&larr; Back</button>
+      <div class="ms-auto">
+        <button type="button" class="btn btn-primary px-4 fw-semibold" id="nextBtn">Next Step &rarr;</button>
+        <button type="submit" class="btn btn-success px-4 fw-semibold d-none" id="submitBtn">
+          <i class="bi bi-cpu me-1"></i> Analyze My Stress Risk
+        </button>
+      </div>
+    </div>
+  </form>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.getElementById("startedAt").value = (Date.now() / 1000).toFixed(2);
+  const steps = Array.from(document.querySelectorAll(".form-step"));
+  let current = 0;
+
+  function renderStep() {
+    steps.forEach((el, idx) => el.classList.toggle("d-none", idx !== current));
+    const pct = Math.round(((current + 1) / steps.length) * 100);
+    document.getElementById("stepBar").style.width = pct + "%";
+    document.getElementById("stepPct").textContent = pct + "%";
+    document.getElementById("stepLabel").textContent = steps[current].dataset.title;
+    document.getElementById("prevBtn").classList.toggle("d-none", current === 0);
+    document.getElementById("nextBtn").classList.toggle("d-none", current === steps.length - 1);
+    document.getElementById("submitBtn").classList.toggle("d-none", current !== steps.length - 1);
+
+    if (current === steps.length - 1) {
+      const f = document.getElementById("assessForm");
+      document.getElementById("reviewBox").innerHTML =
+        `<strong>Pre-Submit Summary:</strong> ${f.job_role.value} (${f.work_mode.value}) &bull; ` +
+        `${f.weekly_hours.value} hrs/wk &bull; ${f.overtime_days_per_month.value} overtime days/mo &bull; ` +
+        `${f.sleep_hours.value} hrs sleep/night &bull; On-call: ${f.on_call_duty.value}.`;
+    }
+  }
+
+  document.getElementById("nextBtn").addEventListener("click", () => {
+    const inputs = steps[current].querySelectorAll("input, select");
+    for (const inp of inputs) {
+      if (!inp.checkValidity()) { inp.reportValidity(); return; }
+    }
+    if (current < steps.length - 1) { current++; renderStep(); }
+  });
+  document.getElementById("prevBtn").addEventListener("click", () => {
+    if (current > 0) { current--; renderStep(); }
+  });
+  renderStep();
+</script>
+{% endblock %}

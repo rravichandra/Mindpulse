@@ -1,0 +1,51 @@
+{% extends "public_base.html" %}
+{% block title %}My Assessments{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 980px;">
+  <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
+    <div>
+      <h3 class="fw-bold mb-1">My Stress Assessments</h3>
+      <p class="small text-body-secondary mb-0">Signed in as <strong>{{ current_user.full_name }}</strong> ({{ current_user.email }})</p>
+    </div>
+    <a href="{{ url_for('public_assess') }}" class="btn btn-primary btn-sm px-3 fw-semibold">
+      <i class="bi bi-plus-lg me-1"></i>Start New Assessment
+    </a>
+  </div>
+
+  <div class="row g-3 mb-4">
+    <div class="col-md-4"><div class="feature-card bg-body p-3 text-center"><div class="small text-body-secondary text-uppercase fw-semibold">Total Completed</div><div class="fs-3 fw-bold">{{ records|length }}</div></div></div>
+    <div class="col-md-4"><div class="feature-card bg-body p-3 text-center"><div class="small text-body-secondary text-uppercase fw-semibold">Avg. Stress Risk</div><div class="fs-3 fw-bold text-primary">{{ avg_risk }}%</div></div></div>
+    <div class="col-md-4"><div class="feature-card bg-body p-3 text-center"><div class="small text-body-secondary text-uppercase fw-semibold">Latest Category</div><div class="fs-3 fw-bold">{{ latest_cat }}</div></div></div>
+  </div>
+
+  <div class="feature-card bg-body p-4">
+    {% if records %}
+    <div class="table-responsive">
+      <table class="table table-hover align-middle small mb-0">
+        <thead class="table-light"><tr><th>Reference</th><th>Date</th><th>Role</th><th>Category</th><th>Probability</th><th class="text-end">Report</th></tr></thead>
+        <tbody>
+          {% for a, p in records %}
+          <tr>
+            <td class="fw-semibold">{{ a.anonymous_code }}</td>
+            <td>{{ a.assessment_date.strftime('%d %b %Y, %H:%M') }}</td>
+            <td>{{ a.job_role }}</td>
+            <td><span class="badge rounded-pill {% if p.predicted_category == 'High' %}bg-danger-subtle text-danger{% elif p.predicted_category == 'Moderate' %}bg-warning-subtle text-warning{% else %}bg-success-subtle text-success{% endif %}">{{ p.predicted_category }}</span></td>
+            <td class="fw-semibold">{{ (p.risk_probability * 100)|round(1) }}%</td>
+            <td class="text-end">
+              <a href="{{ url_for('public_result', anonymous_code=a.anonymous_code) }}" class="btn btn-outline-primary btn-sm py-0 px-2">View</a>
+              <a href="{{ url_for('public_pdf', anonymous_code=a.anonymous_code) }}" class="btn btn-outline-dark btn-sm py-0 px-2">PDF</a>
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+    {% else %}
+      <div class="text-center py-5 text-body-secondary small">
+        You haven't completed an assessment yet. Click <strong>Start New Assessment</strong> to get your explainable stress report.
+      </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

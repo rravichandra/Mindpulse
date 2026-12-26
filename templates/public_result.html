@@ -1,0 +1,153 @@
+{% extends "public_base.html" %}
+{% block title %}Your Stress Assessment Result{% endblock %}
+
+{% block content %}
+<div class="container py-5" style="max-width: 980px;">
+  <div class="feature-card bg-body shadow-sm p-4 mb-4 border-start border-5 {% if prediction.predicted_category == 'High' %}border-danger{% elif prediction.predicted_category == 'Moderate' %}border-warning{% else %}border-success{% endif %}">
+    <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+      <div>
+        <span class="badge rounded-pill {% if prediction.predicted_category == 'High' %}bg-danger-subtle text-danger{% elif prediction.predicted_category == 'Moderate' %}bg-warning-subtle text-warning{% else %}bg-success-subtle text-success{% endif %} mb-2">
+          {{ prediction.predicted_category }} Stress Risk &bull; {{ prediction.risk_level }}
+        </span>
+        <h2 class="fw-bold mb-1">{{ (prediction.risk_probability * 100)|round(1) }}% Estimated Stress Probability</h2>
+        <p class="small text-body-secondary mb-0">
+          Anonymous Reference ID: <strong>{{ assessment.anonymous_code }}</strong> &bull;
+          Date: {{ assessment.assessment_date.strftime('%d %b %Y, %H:%M') }} &bull;
+          Model: {{ prediction.model_name }}
+        </p>
+      </div>
+      <div class="d-flex gap-2">
+        <a href="{{ url_for('public_pdf', anonymous_code=assessment.anonymous_code) }}" class="btn btn-dark btn-sm">
+          <i class="bi bi-file-earmark-pdf me-1"></i>Download PDF Report
+        </a>
+        <a href="{{ url_for('public_assess') }}" class="btn btn-outline-primary btn-sm">Take Another</a>
+      </div>
+    </div>
+    <div class="progress mt-3" style="height: 12px;">
+      <div class="progress-bar {% if prediction.predicted_category == 'High' %}bg-danger{% elif prediction.predicted_category == 'Moderate' %}bg-warning{% else %}bg-success{% endif %}" style="width: {{ (prediction.risk_probability * 100)|round(1) }}%;"></div>
+    </div>
+  </div>
+
+  <!-- Plain-Language SHAP Narrative -->
+  <div class="feature-card bg-body-tertiary mb-4 p-4">
+    <h6 class="fw-bold mb-2"><i class="bi bi-chat-left-quote text-primary me-2"></i>What This Means in Plain Language</h6>
+    <p class="mb-0">{{ prediction.plain_explanation }}</p>
+  </div>
+
+  <div class="row g-4 mb-4">
+    <div class="col-lg-7">
+      <div class="feature-card bg-body p-4">
+        <h6 class="fw-bold mb-3">Individual Explanation ({{ prediction.explanation_method }})</h6>
+        {% if prediction.explanation_image %}
+          <img src="{{ url_for('public_explain_image', anonymous_code=assessment.anonymous_code) }}" class="img-fluid rounded border" alt="SHAP Waterfall Explanation" />
+        {% else %}
+          <p class="small text-body-secondary">Explanation chart unavailable.</p>
+        {% endif %}
+        <small class="text-body-secondary d-block mt-2">Positive values push risk upward; negative values reduce predicted stress risk.</small>
+      </div>
+    </div>
+    <div class="col-lg-5">
+      <div class="feature-card bg-body p-4">
+        <h6 class="fw-bold text-danger mb-2">Risk Contributors</h6>
+        <ul class="list-group list-group-flush small mb-3">
+          {% for f in risk_factors %}
+            <li class="list-group-item d-flex justify-content-between px-0 bg-transparent"><span>{{ f.feature }}</span><span class="badge bg-danger-subtle text-danger">+{{ "%.3f"|format(f.impact) }}</span></li>
+          {% else %}<li class="list-group-item px-0 text-body-secondary bg-transparent">No strong positive risk drivers.</li>{% endfor %}
+        </ul>
+        <h6 class="fw-bold text-success mb-2">Protective Factors</h6>
+        <ul class="list-group list-group-flush small">
+          {% for f in protective_factors %}
+            <li class="list-group-item d-flex justify-content-between px-0 bg-transparent"><span>{{ f.feature }}</span><span class="badge bg-success-subtle text-success">{{ "%.3f"|format(f.impact) }}</span></li>
+          {% else %}<li class="list-group-item px-0 text-body-secondary bg-transparent">No strong protective factors detected.</li>{% endfor %}
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <div class="feature-card bg-body p-4 mb-3">
+    <h6 class="fw-bold mb-2">Personalized Recommendations</h6>
+    <ul class="small mb-0">
+      {% for r in recommendations %}<li class="mb-1">{{ r }}</li>{% endfor %}
+    </ul>
+  </div>
+
+
+  <!-- Interactive Counterfactual What-If Simulator -->
+  <div class="feature-card bg-body p-4 mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-2 mb-3">
+      <div>
+        <h6 class="fw-bold mb-0"><i class="bi bi-sliders text-primary me-2"></i>What-If Stress Simulator (Counterfactual AI)</h6>
+        <small class="text-body-secondary">Adjust habits below to see how your predicted stress probability responds in real time.</small>
+      </div>
+      <div class="text-end">
+        <span class="small text-body-secondary d-block">Simulated Risk</span>
+        <span class="fs-5 fw-bold text-primary" id="simScore">{{ (prediction.risk_probability * 100)|round(1) }}%</span>
+        <span class="small ms-1" id="simDelta"></span>
+      </div>
+    </div>
+    <div class="row g-3 small">
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Weekly Hours: <span id="vHours">{{ assessment.weekly_hours|round(1) }}</span>h</label>
+        <input type="range" class="form-range" id="sHours" min="30" max="75" step="0.5" value="{{ assessment.weekly_hours }}" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Sleep / Night: <span id="vSleep">{{ assessment.sleep_hours|round(1) }}</span>h</label>
+        <input type="range" class="form-range" id="sSleep" min="3.5" max="9.5" step="0.1" value="{{ assessment.sleep_hours }}" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Overtime Days/Mo: <span id="vOT">{{ assessment.overtime_days_per_month|round(0)|int }}</span></label>
+        <input type="range" class="form-range" id="sOT" min="0" max="22" step="1" value="{{ assessment.overtime_days_per_month|round(0)|int }}" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Deadline Pressure: <span id="vDP">{{ assessment.deadline_pressure }}</span>/5</label>
+        <input type="range" class="form-range" id="sDP" min="1" max="5" step="1" value="{{ assessment.deadline_pressure }}" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Manager Support: <span id="vMS">{{ assessment.manager_support }}</span>/5</label>
+        <input type="range" class="form-range" id="sMS" min="1" max="5" step="1" value="{{ assessment.manager_support }}" />
+      </div>
+      <div class="col-md-4">
+        <label class="form-label fw-semibold">Work-Life Balance: <span id="vWLB">{{ assessment.work_life_balance }}</span>/5</label>
+        <input type="range" class="form-range" id="sWLB" min="1" max="5" step="1" value="{{ assessment.work_life_balance }}" />
+      </div>
+    </div>
+  </div>
+
+  <p class="small text-body-secondary text-center mb-0">
+    <em>Disclaimer: This anonymous self-assessment supports workplace wellness awareness only and is not a medical diagnosis.</em>
+  </p>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  const csrf = "{{ csrf_token }}";
+  const code = "{{ assessment.anonymous_code }}";
+  const ids = [["sHours","vHours"],["sSleep","vSleep"],["sOT","vOT"],["sDP","vDP"],["sMS","vMS"],["sWLB","vWLB"]];
+  let timer;
+  async function runSim() {
+    const res = await fetch("{{ url_for('api_simulate') }}", {
+      method: "POST",
+      headers: {"Content-Type": "application/json", "X-CSRFToken": csrf},
+      body: JSON.stringify({
+        anonymous_code: code,
+        weekly_hours: sHours.value, sleep_hours: sSleep.value, overtime_days_per_month: sOT.value,
+        deadline_pressure: sDP.value, manager_support: sMS.value, work_life_balance: sWLB.value
+      })
+    });
+    const d = await res.json();
+    if (!res.ok) return;
+    simScore.textContent = d.risk_probability_pct + "% (" + d.predicted_category + ")";
+    const sign = d.delta_pct > 0 ? "+" : "";
+    simDelta.textContent = "(" + sign + d.delta_pct + "%)";
+    simDelta.className = "small ms-1 fw-semibold " + (d.delta_pct <= 0 ? "text-success" : "text-danger");
+  }
+  ids.forEach(([s, v]) => {
+    document.getElementById(s).addEventListener("input", e => {
+      document.getElementById(v).textContent = e.target.value;
+      clearTimeout(timer);
+      timer = setTimeout(runSim, 220);
+    });
+  });
+</script>
+{% endblock %}

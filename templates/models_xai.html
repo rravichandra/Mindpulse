@@ -1,0 +1,71 @@
+{% extends "base.html" %}
+{% block title %}ML Models & SHAP
+<div class="surface-card mt-3">
+  <div class="d-flex justify-content-between align-items-center mb-2">
+    <h6 class="fw-bold mb-0">Model Version History (Offline Test Metrics)</h6>
+    <span class="small text-muted">Live predictions recorded: <strong>{{ live_prediction_count }}</strong></span>
+  </div>
+  <div class="table-responsive">
+    <table class="table table-sm small mb-0">
+      <thead class="table-light"><tr><th>Version</th><th>Model</th><th>Dataset</th><th>Features</th><th>Status</th><th>Trained At</th></tr></thead>
+      <tbody>
+        {% for mv in versions %}
+        <tr>
+          <td class="fw-semibold">{{ mv.version_tag }}</td>
+          <td>{{ mv.model_name }}</td>
+          <td>{{ mv.dataset_info }}</td>
+          <td>{{ mv.feature_count }}</td>
+          <td>{% if mv.is_active %}<span class="badge bg-success-subtle text-success">Active</span>{% else %}<span class="badge bg-light text-dark border">Archived</span>{% endif %}</td>
+          <td class="text-muted">{{ mv.trained_at.strftime('%Y-%m-%d %H:%M UTC') }}</td>
+        </tr>
+        {% else %}
+        <tr><td colspan="6" class="text-center text-muted py-3">No version snapshots recorded yet. Click Retrain &amp; Benchmark Models to create one.</td></tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}
+{% block page_heading %}ML Model Comparison &amp; Global SHAP Explainability{% endblock %}
+
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <span class="text-muted small">Active production model: <strong class="text-dark">{{ best_model }}</strong></span>
+  <form method="post" action="{{ url_for('retrain_models') }}">
+    <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+    <button class="btn btn-primary btn-sm"><i class="bi bi-arrow-repeat me-1"></i>Retrain &amp; Benchmark Models</button>
+  </form>
+</div>
+
+<div class="surface-card mb-3">
+  <h6 class="fw-bold mb-3">Classifier Evaluation Matrix (5-Fold CV &amp; Holdout Test Set)</h6>
+  {% if comp_rows %}
+  <div class="table-responsive">
+    <table class="table table-hover align-middle small mb-0">
+      <thead class="table-light">
+        <tr><th>Model</th><th>CV Acc</th><th>CV F1</th><th>CV AUC</th><th>Test Acc</th><th>Precision</th><th>Recall</th><th>F1-Score</th><th>ROC-AUC</th></tr>
+      </thead>
+      <tbody>
+        {% for row in comp_rows %}
+        <tr {% if row.Model == best_model %}class="table-primary fw-semibold"{% endif %}>
+          <td>{{ row.Model }}</td>
+          <td>{{ row.CV_Accuracy }}</td><td>{{ row.CV_F1_Macro }}</td><td>{{ row.CV_ROC_AUC }}</td>
+          <td>{{ row.Test_Accuracy }}</td><td>{{ row.Test_Precision }}</td><td>{{ row.Test_Recall }}</td><td>{{ row.Test_F1_Macro }}</td><td>{{ row.Test_ROC_AUC }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+  {% else %}
+    <p class="text-muted small mb-0">Click <strong>Retrain &amp; Benchmark Models</strong> to generate metrics.</p>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  {% if charts.comparison %}<div class="col-12"><div class="surface-card"><h6 class="fw-bold mb-2">Model Comparison Chart</h6><img src="{{ url_for('serve_output', filename='model_comparison.png') }}" class="img-fluid" /></div></div>{% endif %}
+  {% if charts.confusion %}<div class="col-md-6"><div class="surface-card h-100"><h6 class="fw-bold mb-2">Confusion Matrix</h6><img src="{{ url_for('serve_output', filename='confusion_matrix_' ~ best_model ~ '.png') }}" class="img-fluid" /></div></div>{% endif %}
+  {% if charts.roc %}<div class="col-md-6"><div class="surface-card h-100"><h6 class="fw-bold mb-2">ROC Curve</h6><img src="{{ url_for('serve_output', filename='roc_curve_' ~ best_model ~ '.png') }}" class="img-fluid" /></div></div>{% endif %}
+  {% if charts.shap_bar %}<div class="col-md-6"><div class="surface-card h-100"><h6 class="fw-bold mb-2">Global Feature Importance (SHAP Bar)</h6><img src="{{ url_for('serve_output', filename='shap_summary_bar.png') }}" class="img-fluid" /></div></div>{% endif %}
+  {% if charts.shap_beeswarm %}<div class="col-md-6"><div class="surface-card h-100"><h6 class="fw-bold mb-2">Global Impact Direction (SHAP Beeswarm)</h6><img src="{{ url_for('serve_output', filename='shap_beeswarm.png') }}" class="img-fluid" /></div></div>{% endif %}
+</div>
+{% endblock %}
